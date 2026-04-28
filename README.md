@@ -1,5 +1,26 @@
 # Profiling dan Optimasi Performa
 
+## Screenshot JMeter
+### Test Plan 1
+![Test Plan 1](picture/test_plan_1.png)
+### Test Plan 2
+![Test Plan 2](picture/test_plan_2.png)
+### Test Plan 3
+![Test Plan 3](picture/test_plan_3.png)
+
+## Screenshot Result
+
+### Highest GPA Result
+
+![Highest GPA Result](picture/highest_gpa_result.png)
+
+### All Student Name Result
+
+![All Student Name Result](picture/all_student_name_result.png)
+
+### Test Result Log
+
+![Test Result Log](picture/test_result.log.png)
 ## Ringkasan Optimasi
 
 Saya melakukan optimasi pada tiga endpoint yang menjadi fokus di modul ini:
@@ -22,11 +43,19 @@ Masalah terbesar ada pada endpoint `/all-student`, yaitu pola N+1 query. Dengan 
 
 Pada endpoint `/highest-gpa`, performa meningkat karena aplikasi tidak lagi memuat seluruh data student ke memori hanya untuk mencari satu hasil. Pada endpoint `/all-student-name`, performa meningkat karena aplikasi hanya mengambil field yang dibutuhkan dan tidak lagi melakukan penggabungan string dengan cara yang tidak efisien.
 
-Pada hasil build yang sudah dioptimasi, request langsung ke `/all-student` sempat tercatat sekitar `0.477` detik di mesin ini setelah refactor. Persentase peningkatan akhirnya tetap sebaiknya dilihat dari hasil perbandingan sebelum dan sesudah pada IntelliJ Profiler serta hasil pengukuran ulang menggunakan JMeter, sesuai instruksi modul.
+Hasil pengukuran ulang menunjukkan bahwa ketiga endpoint berhasil melewati target peningkatan minimal 20%:
+
+| Endpoint | Sebelum Optimasi | Sesudah Optimasi | Peningkatan |
+| --- | ---: | ---: | ---: |
+| `/all-student` | 5235 ms | 53 ms | 98.99% |
+| `/all-student-name` | 53 ms | 18 ms | 66.04% |
+| `/highest-gpa` | 26 ms | 7 ms | 73.08% |
+
+Selain itu, pada request manual setelah refactor, endpoint `/all-student` juga sempat tercatat sekitar `0.100` detik pada warm-up setelah optimasi, jauh lebih cepat dibanding warm-up sebelum optimasi yang berada di sekitar `2.795` detik.
 
 ## Kesimpulan JMeter
 
-Setelah refactoring pada method service, aplikasi seharusnya menunjukkan hasil JMeter yang lebih baik dibanding pengukuran awal, terutama untuk endpoint `/all-student`, karena jumlah query ke database berkurang sangat signifikan. Pola peningkatan yang sama juga seharusnya terlihat pada `/highest-gpa` dan `/all-student-name`, karena kedua endpoint tersebut sekarang melakukan lebih sedikit proses di sisi Java dan memanfaatkan database dengan lebih efisien.
+Setelah refactoring pada method service, hasil JMeter menunjukkan peningkatan performa pada semua endpoint yang diuji. Endpoint `/all-student` mengalami peningkatan paling besar karena masalah N+1 query dihilangkan dan data diambil dalam satu query. Endpoint `/all-student-name` juga membaik karena hanya mengambil kolom `name` dan tidak lagi melakukan string concatenation berulang. Endpoint `/highest-gpa` membaik setelah pencarian dipindahkan ke query database dan kolom `gpa` diberi index.
 
 ## Refleksi
 
